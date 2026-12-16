@@ -13,6 +13,7 @@ hookrelay/
 ├── docs/
 │   ├── NAMING.md      ← why "hookrelay" (naming criteria)
 │   ├── COMPARISON.md  ← theoretical comparison of implementations
+│   └── research/exports-archive.md ← structured archive of the four source sessions
 ├── rust/              ← implementation 1 (separate git repo)
 ├── go/                ← implementation 2 (separate git repo)
 ├── python/            ← implementation 3 (separate git repo)
