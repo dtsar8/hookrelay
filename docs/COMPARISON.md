@@ -1,69 +1,55 @@
-# Теоретическое сравнение реализаций: кто эффективнее и почему
+# Implementation Comparison: which language is most effective and why
 
-Четыре реализации (`rust/`, `go/`, `python/`, `node/`) делают одно и то же; позже из параллельного bench-воркспейса добавлены ещё две (`java/`, `php/`) — они не входят в теоретический скоринг ниже:
-принимают события, fan-out на endpoint’ы, доставляют с HMAC-подписью, retry
-5s→…→10h с jitter, DLQ с replay/purge, SSE-статус, метрики. Различаются только
-языки и рантаймы. Вопрос: **какая реализация теоретически эффективнее именно
-для целей проекта** — self-hosted, деплой одной командой, читаемый код
-(≤ ~3k строк), корректная доставка без потерь.
+All four core implementations (`rust/`, `go/`, `python/`, `node/`) solve the same problem; `java/` and `php/` were added later from a parallel benchmark workspace and are not included in the weighted scoring below:
+accept events, fan-out to endpoints, deliver with HMAC signatures, retry 5s→…→10h with jitter, DLQ with replay/purge, SSE status, metrics. The only difference is language and runtime. Question: **which implementation is theoretically most effective for the project's stated goals** — self-hosted, one-command deploy, readable code (≤ ~3k lines), correct delivery without data loss.
 
-## Критерии и веса (выведены из целей ТЗ, не из моды)
+## Criteria and weights (derived from project goals, not trends)
 
-| Критерий | Вес | Почему такой вес |
+| Criterion | Weight | Rationale |
 |---|---:|---|
-| Деплой: один бинарник, ноль рантайма у пользователя | 20% | Прямая цель ТЗ: «One Rust binary + Postgres», `docker compose up` |
-| Корректность: типы, обработка ошибок, отсутствие data race | 20% | Потерянные/продублированные события — главный риск домена |
-| Скорость разработки до MVP | 15% | Проект — вечерний/spare-time; время разработчика ограничено |
-| Потолок производительности (доставки/сек, latency) | 15% | Воркер I/O-bound, но при росте нагрузки потолок решает |
-| Память на лёгкую нагрузку (idle) | 10% | Self-hosted часто на маленьком VPS |
-| Читаемость при объёме ~1–2k строк | 10% | Ниша проекта — «можно прочитать за вечер» |
-| Экосистема и рынок (найм, библиотеки) | 10% | Долгосрочная поддерживаемость |
+| Deploy: single binary, zero runtime dependency for the user | 20% | Direct goal: "One binary + Postgres", `docker compose up` |
+| Correctness: types, error handling, absence of data races | 20% | Lost or duplicated events are the domain's primary risk |
+| Development speed to MVP | 15% | Evening/spare-time project; developer time is limited |
+| Performance ceiling (deliveries/sec, latency) | 15% | Worker is I/O-bound, but ceiling matters under load |
+| Memory at light load (idle) | 10% | Self-hosted often runs on a small VPS |
+| Readability at ~1–2k lines | 10% | Project niche: "can be read in an evening" |
+| Ecosystem and market (hiring, libraries) | 10% | Long-term maintainability |
 
-Почему читаемость — всего 10% при нише «читаемый минимум»: читаемость здесь следствие малого объёма и простого деплоя, а не отдельное свойство; веса отдают приоритет деплою и корректности, без которых читаемость не имеет ценности.
+Why readability is only 10% when the niche is "readable minimum": readability here is a consequence of small footprint and simple deploy, not a separate property; weights prioritise deploy and correctness, without which readability has no value.
 
-## Оценки (1–5) с обоснованием
+## Scores (1–5) with justification
 
-| Критерий | Rust | Go | Python | Node.js |
+| Criterion | Rust | Go | Python | Node.js |
 |---|---|---|---|---|
-| Деплой (20%) | **5** — статичный бинарь, musl/glibc, ноль зависимостей в рантайме | **5** — один бинарь со встроенным рантаймом, CGO не нужен | **2** — нужен интерпретатор + psycopg (колесо с бинарём), Docker-образ тяжелее | **3** — нужен Node + `node_modules`; бинаря нет |
-| Корректность (20%) | **5** — borrow checker, типизированные состояния, exhaustive match | **4** — статическая типизация, но ошибки — значениями, nil-ловушки | **2** — динамика: ошибки типов всплывают в рантайме | **2** — JS-динамика (у TypeScript было бы 3) |
-| Разработка до MVP (15%) | **2** — borrow checker и async-экосистема замедляют первую версию | **4** — простой язык, горутины без боли | **5** — самый быстрый путь до работающего кода | **4** — быстрый старт, async из коробки |
-| Потолок производительности (15%) | **5** — нативный код, worker pool без GC-пауз | **4** — нативный код, GC-паузы малы на I/O-нагрузке | **2** — интерпретатор, GIL; воркеры — потоки ОС, но медленно | **3** — event loop силён на I/O, но CPU-работа (HMAC/json) блокирует поток |
-| Память idle (10%) | **5** — единицы MB | **4** — десятки MB (рантайм Go) | **2** — интерпретатор + библиотеки: десятки-сотня MB | **3** — V8: десятки MB |
-| Читаемость (10%) | **3** — трейты/лайфтаймы шумят на малом объёме | **5** — плоский процедурный стиль идеален для ~1.5k строк | **4** — лаконично, но stdlib без фреймворков: поток виден, но динамика прячет ошибки типов | **3** — async/await читается приемлемо, но динамика JS скрывает форму данных |
-| Экосистема/рынок (10%) | **4** — растущий, но уже богатый (axum/sqlx) | **4** — стандарт серверной разработки, легко нанять | **5** — крупнейшее сообщество | **5** — крупнейшее сообщество |
+| Deploy (20%) | **5** — static binary, musl/glibc, zero runtime deps | **5** — single binary with embedded runtime, no CGO needed | **2** — requires interpreter + psycopg (binary wheel), heavier Docker image | **3** — requires Node + `node_modules`; no binary |
+| Correctness (20%) | **5** — borrow checker, typed states, exhaustive match | **4** — static typing, but errors as values, nil traps | **2** — dynamic: type errors surface at runtime | **2** — JS dynamic (TypeScript would be 3) |
+| Development to MVP (15%) | **2** — borrow checker and async ecosystem slow the first version | **4** — simple language, goroutines without pain | **5** — fastest path to working code | **4** — fast start, async built-in |
+| Performance ceiling (15%) | **5** — native code, worker pool without GC pauses | **4** — native code, GC pauses negligible on I/O load | **2** — interpreter, GIL; workers are OS threads, slow | **3** — event loop strong on I/O, but CPU work (HMAC/json) blocks the thread |
+| Memory idle (10%) | **5** — single-digit MB | **4** — tens of MB (Go runtime) | **2** — interpreter + libraries: tens to hundreds MB | **3** — V8: tens of MB |
+| Readability (10%) | **3** — traits/lifetimes add noise at small scale | **5** — flat procedural style ideal for ~1.5k lines | **4** — concise, but dynamic typing hides data shapes | **3** — async/await readable, but JS dynamics obscure data types |
+| Ecosystem/market (10%) | **4** — growing, already rich (axum/sqlx) | **4** — server-side standard, easy to hire | **5** — largest community | **5** — largest community |
 
-## Взвешенные итоги
+## Weighted totals
 
-| Язык | Расчёт (вес × оценка) | Итог /500 | Ср. балл |
+| Language | Calculation (weight × score) | Total /500 | Avg score |
 |---|---|---:|---:|
 | **Go** | 100+80+60+60+40+50+40 | **430** | **4.30** |
 | **Rust** | 100+100+30+75+50+30+40 | **425** | **4.25** |
 | Node.js | 60+40+60+45+30+30+50 | 315 | 3.15 |
 | Python | 40+40+75+30+20+40+50 | 295 | 2.95 |
 
-## Вердикт
+## Verdict
 
-**Теоретически эффективнее для заявленной цели — Go (4.30), с минимальным
-отрывом от Rust (4.25).** Обоснование: при весе «деплой» и «читаемость» Go
-получает максимум за один бинарь и плоский код, а по производительности на
-I/O-bound нагрузке (доставка вебхуков — это в основном ожидание сети)
-проигрывает Rust пренебрежимо. Rust выигрывает там, где цена ошибки выше:
-корректность и потолок. Анализ чувствительности: если удвоить вес
-«потолок производительности» (нагрузка 10k+ доставок/сек), победит Rust;
-если удвоить вес «скорость разработки», Python (370) всё равно не обгонит Node (375) и Go (490). Python — лучший для прототипа и внутренних инструментов,
-Node.js — когда команда уже живёт в JS-экосистеме.
+**Theoretically most effective for the stated goal: Go (4.30), narrowly ahead of Rust (4.25).** Rationale: given the weight on "deploy" and "readability", Go scores the maximum for a single binary and flat code, while its performance on I/O-bound load (webhook delivery is mostly waiting on the network) trails Rust negligibly. Rust wins where the cost of a mistake is higher: correctness and ceiling. Sensitivity analysis: doubling the weight on "performance ceiling" (10k+ deliveries/sec) would flip the result to Rust; doubling "development speed", Python (370) still doesn't beat Node (375) or Go (490). Python is best for prototyping and internal tooling; Node.js is the right choice when the team is already in the JS ecosystem.
 
-## Измеренные факты по фактическим реализациям (подтверждение, не теория)
+## Measured facts from actual implementations (confirmation, not theory)
 
-| Метрика | Rust | Go | Python | Node.js |
+| Metric | Rust | Go | Python | Node.js |
 |---|---:|---:|---:|---:|
-| Строк кода (без тестов) | 2018* | 1581 | 1087 | 1074 |
-| Тесты | 7 unit + 1 integration | 5 + 1 | 5 + 1 | 5 + 1 |
-| Артефакт деплоя | один бинарь | один бинарь | интерпретатор + зависимости | рантайм + `node_modules` |
+| Lines of code (excluding tests) | 2018* | 1581 | 1087 | 1074 |
+| Tests | 7 unit + 1 integration | 5 + 1 | 5 + 1 | 5 + 1 |
+| Deploy artifact | single binary | single binary | interpreter + dependencies | runtime + `node_modules` |
 
-\* в `rust/src` unit-тесты лежат внутри модулей: 2137 строк с тестами, 2018 без.
+\* In `rust/src` unit tests live inside modules: 2137 lines with tests, 2018 without.
 
-Вывод из измерений сходится с теорией: Python/Node пишутся в ~2 раза короче
-Rust, но платят рантаймом при деплое; Go по объёму между ними, при этом
-остаётся одним бинарём — именно поэтому он и лидирует в взвешенной оценке.
+The measurement confirms the theory: Python/Node are written in ~half the lines of Rust, but pay with runtime at deploy time; Go sits between them in volume while remaining a single binary — which is exactly why it leads in the weighted score.
