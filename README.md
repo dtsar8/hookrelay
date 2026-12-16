@@ -74,7 +74,7 @@ Weighted scoring against the project goals (deploy simplicity 20%, correctness 2
 
 ## Implementations
 
-> Note: Docker images were not built in the development sandbox (compose configs validated); the first `docker compose up --build` is the control point. Role audits of all texts: [`docs/AUDIT.md`](docs/AUDIT.md).
+> Docker images built and smoke-tested for all four implementations (endpoint + event delivery verified in compose). Role audits of all texts: [`docs/AUDIT.md`](docs/AUDIT.md).
 
 | Implementation | Folder | App port (compose) | Tests | Git history |
 |---|---|---:|---|---|
