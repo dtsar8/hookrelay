@@ -29,3 +29,10 @@ Receiver-side verification (host receiver, HMAC recomputed per delivery):
 Result: 4/4 implementations built as Docker images and delivered signed webhooks in compose.
 Rust image initially contained the dependency-cache STUB binary (empty main, exit 0);
 fixed in hookrelay-rust Dockerfile (touch sources after COPY) — see that repo's history.
+
+Addendum — Java and PHP smoke (same receiver, same secret):
+[java] compose up -> GET http://127.0.0.1:18084/health -> {"status":"ok","service":"javahook"}
+[java] POST /events -> event 4473ee77-a42e-4a5b-9c6e-68369318fb27 -> delivery status: delivered
+[php] compose up -> GET http://127.0.0.1:18086/health -> {"ok":true,"service":"rusthook-php"}
+[php] POST /events -> event aa7a0bd4-b780-4ee6-b76f-1f8758aaf9f2 -> delivery status: delivered
+(after adding host.docker.internal to the php worker service; first attempt failed DNS in worker)

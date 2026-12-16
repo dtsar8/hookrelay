@@ -79,7 +79,7 @@ Docker smoke transcript (all four implementations built as images; event deliver
 
 ## Implementations
 
-> Docker images built and smoke-tested for all four implementations (endpoint + event delivery verified in compose).
+> Docker images built and smoke-tested for all six implementations (endpoint + event delivery verified in compose).
 
 Java and PHP implementations were created in a parallel benchmarking workspace and added here as `java/` and `php/`; the theoretical scoring in [`docs/COMPARISON.md`](docs/COMPARISON.md) covers the original four (Rust/Go/Python/Node).
 
