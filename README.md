@@ -83,14 +83,18 @@ Docker smoke transcript (all four implementations built as images; event deliver
 
 Java and PHP implementations were created in a parallel benchmarking workspace and added here as `java/` and `php/`; the theoretical scoring in [`docs/COMPARISON.md`](docs/COMPARISON.md) covers the original four (Rust/Go/Python/Node).
 
-| Implementation | Folder | App port (compose) | Tests | Git history |
-|---|---|---:|---|---|
-| Rust (reference) | [`rust/`](https://github.com/dtsar8/hookrelay-rust) | 8080 | 7 unit + 1 integration | staged history |
-| Go | [`go/`](https://github.com/dtsar8/hookrelay-go) | 8081 | 5 + 1 | staged history |
-| Python | [`python/`](https://github.com/dtsar8/hookrelay-python) | 8082 | 5 + 1 | staged history |
-| Node.js | [`node/`](https://github.com/dtsar8/hookrelay-node) | 8083 | 5 + 1 | staged history |
-| Java | [`java/`](https://github.com/dtsar8/hookrelay-java) | 8080 | 5 test files | staged history |
-| PHP | [`php/`](https://github.com/dtsar8/hookrelay-php) | 18080 | 58 checks | staged history |
+| Implementation | CI | Folder | App port (compose) | Tests |
+|---|---|---|---:|---|
+| **Go — flagship** | [![CI](https://github.com/dtsar8/hookrelay-go/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-go/actions/workflows/ci.yml) | [`go/`](https://github.com/dtsar8/hookrelay-go) | 8081 | 5 + 1 |
+| Rust (reference) | [![CI](https://github.com/dtsar8/hookrelay-rust/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-rust/actions/workflows/ci.yml) | [`rust/`](https://github.com/dtsar8/hookrelay-rust) | 8080 | 7 unit + 1 integration |
+| Python | [![CI](https://github.com/dtsar8/hookrelay-python/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-python/actions/workflows/ci.yml) | [`python/`](https://github.com/dtsar8/hookrelay-python) | 8082 | 5 + 1 |
+| Node.js | [![CI](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml) | [`node/`](https://github.com/dtsar8/hookrelay-node) | 8083 | 5 + 1 |
+| Java | [![CI](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml) | [`java/`](https://github.com/dtsar8/hookrelay-java) | 8080 | 5 test files |
+| PHP | [![CI](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml) | [`php/`](https://github.com/dtsar8/hookrelay-php) | 18080 | 58 checks |
+
+Go is the maintained flagship (single binary, shortest time-to-green CI); the
+other five stay as reference/comparison implementations with the same test
+and Docker-smoke guarantees.
 
 Each implementation is its own git repository, grown stage by stage following
 the same SDLC (skeleton → domain → persistence/API → worker → tests/deploy),
