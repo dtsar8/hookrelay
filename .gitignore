@@ -1,0 +1,6 @@
+# Implementation sub-repositories are separate git repos (not submodules):
+# this meta-repo contains only the hub README and docs/.
+rust/
+go/
+python/
+node/
