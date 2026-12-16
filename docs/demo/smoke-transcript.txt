@@ -1,0 +1,31 @@
+hookrelay — Docker smoke transcript (evidence for docs/AUDIT.md finding #1 resolution)
+====================================================================================================
+
+Setup per implementation: `docker compose -f docker-compose.yml -f smoke-override.yml up -d --build`
+(override adds host.docker.internal:host-gateway); a host-side receiver script
+bound to 0.0.0.0:19010 with WEBHOOK_SECRET=smoke-secret-12345,
+endpoint registered as http://host.docker.internal:19010/hook,
+then POST /events {"type":"smoke.ping","payload":{"docker":"<lang>"}}.
+
+[python] compose up -> GET http://127.0.0.1:18082/health -> {"status":"ok"}
+[python] POST /events -> event 9d3c7616-0e7a-4500-8699-bad238b48cfa -> delivery status: delivered
+
+[go] compose up -> GET http://127.0.0.1:18081/health -> {"status":"ok"}
+[go] POST /events -> event 4f33e11b-43c9-4cec-8838-1dd4c2400852 -> delivery status: delivered
+
+[node] compose up -> GET http://127.0.0.1:18083/health -> {"status":"ok"}
+[node] POST /events -> event bb086170-866a-4790-99f8-050024190e0b -> delivery status: delivered
+
+[rust] compose up -> GET http://127.0.0.1:18099/health -> {"status":"ok"}
+[rust] POST /events -> event b149c4a2-96f3-42ad-9ca9-db823ba31b01 -> delivery status: delivered
+
+Receiver-side verification (host receiver, HMAC recomputed per delivery):
+(unsigned probe omitted)
+[/hook] event-type=smoke.ping attempt=1 signature_ok=True
+[/hook] event-type=smoke.ping attempt=1 signature_ok=True
+[/hook] event-type=smoke.ping attempt=1 signature_ok=True
+[/hook] event-type=smoke.ping attempt=1 signature_ok=True
+
+Result: 4/4 implementations built as Docker images and delivered signed webhooks in compose.
+Rust image initially contained the dependency-cache STUB binary (empty main, exit 0);
+fixed in hookrelay-rust Dockerfile (touch sources after COPY) — see that repo's history.

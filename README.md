@@ -72,6 +72,10 @@ Weighted scoring against the project goals (deploy simplicity 20%, correctness 2
 
 ---
 
+## Demo
+
+Docker smoke transcript (all four implementations built as images; event delivered and HMAC verified by the receiver): [`docs/demo/smoke-transcript.txt`](docs/demo/smoke-transcript.txt)
+
 ## Implementations
 
 > Docker images built and smoke-tested for all four implementations (endpoint + event delivery verified in compose). Role audits of all texts: [`docs/AUDIT.md`](docs/AUDIT.md).
