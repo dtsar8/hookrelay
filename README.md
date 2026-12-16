@@ -17,7 +17,9 @@ hookrelay/
 ├── rust/              ← implementation 1 (git repo, 11 commits: 9 SDLC stages + evaluation + audit fixes)
 ├── go/                ← implementation 2 (git repo, 6 commits)
 ├── python/            ← implementation 3 (git repo, 6 commits)
-└── node/              ← implementation 4 (git repo, 6 commits)
+├── node/              ← implementation 4 (git repo, 6 commits)
+├── java/              ← implementation 5 (git repo, 12 commits; parallel bench workspace)
+└── php/               ← implementation 6 (git repo, 10 commits; parallel bench workspace)
 ```
 
 ---
@@ -80,12 +82,16 @@ Docker smoke transcript (all four implementations built as images; event deliver
 
 > Docker images built and smoke-tested for all four implementations (endpoint + event delivery verified in compose). Role audits of all texts: [`docs/AUDIT.md`](docs/AUDIT.md).
 
+Java and PHP implementations were created in a parallel benchmarking workspace and added here as `java/` and `php/`; the theoretical scoring in [`docs/COMPARISON.md`](docs/COMPARISON.md) covers the original four (Rust/Go/Python/Node).
+
 | Implementation | Folder | App port (compose) | Tests | Git history |
 |---|---|---:|---|---|
 | Rust (reference) | [`rust/`](https://github.com/dtsar8/hookrelay-rust) | 8080 | 7 unit + 1 integration | 11 commits |
 | Go | [`go/`](https://github.com/dtsar8/hookrelay-go) | 8081 | 5 + 1 | 6 commits |
 | Python | [`python/`](https://github.com/dtsar8/hookrelay-python) | 8082 | 5 + 1 | 6 commits |
 | Node.js | [`node/`](https://github.com/dtsar8/hookrelay-node) | 8083 | 5 + 1 | 6 commits |
+| Java | [`java/`](https://github.com/dtsar8/hookrelay-java) | 8080 | 5 test files | 12 commits |
+| PHP | [`php/`](https://github.com/dtsar8/hookrelay-php) | 18080 | 56 checks | 10 commits |
 
 Each implementation is its own git repository, grown stage by stage following
 the same SDLC (skeleton → domain → persistence/API → worker → tests/deploy),

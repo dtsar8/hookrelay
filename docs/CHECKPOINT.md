@@ -35,3 +35,10 @@ GCC в `/tmp/sysroot`, Go в `/tmp/go`, Python-пакеты в `/tmp/hookpkgs`, 
 Rust ≥1.84, Go ≥1.24, Python ≥3.13 + `pip install -r requirements.txt`,
 Node ≥20 + `npm install`, Postgres 16+ — далее команды из README каждой реализации
 или `docker compose up --build`.
+
+## Дополнение: Java и PHP
+
+Из параллельного bench-воркспейса (`/DATA/JAVA`, `/DATA/PHP`, HEAD `53622d6` / `5b8d4f3`)
+в проект добавлены `java/` (12 коммитов) и `php/` (10 коммитов) — скопированы с сохранением
+истории, запушены как `hookrelay-java` и `hookrelay-php`. В теоретический скоринг
+COMPARISON не входят (покрывает исходные четыре реализации).
