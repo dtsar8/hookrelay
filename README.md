@@ -1,11 +1,13 @@
 # hookrelay
 
-> Self-hosted webhook delivery service. One deployable service + Postgres (single binary for Rust/Go). Retries, DLQ, HMAC signatures, real-time delivery status (SSE).
-
 **Implementations:** [Rust](https://github.com/dtsar8/hookrelay-rust) · [Go](https://github.com/dtsar8/hookrelay-go) · [Python](https://github.com/dtsar8/hookrelay-python) · [Node.js](https://github.com/dtsar8/hookrelay-node) · [Java](https://github.com/dtsar8/hookrelay-java) · [PHP](https://github.com/dtsar8/hookrelay-php)  
 **This README in:** [Deutsch](#deutsch) · [English](#english)
 
-The folder and project name **hookrelay** was chosen by explicit criteria (presentation, technical, management, product) — see [`docs/NAMING.md`](docs/NAMING.md). The theoretical comparison of the four core implementations (weighted criteria, scores, justification) is in [`docs/COMPARISON.md`](docs/COMPARISON.md).
+hookrelay is a cross-language study of a webhook delivery service — the same production-grade system built six times, in Rust, Go, Python, Node.js, Java, and PHP. Each implementation is fully operational: `docker compose up`, green CI, integration tests, contract tests verified against a live receiver (66/66 passed). The project answers a practical question: given identical requirements, how do six languages compare in code size, correctness, deployability, and developer experience?
+
+The Go implementation emerged as the maintained flagship (single binary, highest weighted score 4.30); Rust is the reference. All six share the same delivery contract: retries with exponential backoff, dead-letter queue with replay, HMAC-SHA256 signatures, SSE status stream, Prometheus metrics.
+
+The name **hookrelay** was chosen by explicit criteria — see [`docs/NAMING.md`](docs/NAMING.md). The full weighted comparison is in [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
 ```
 hookrelay/
@@ -16,8 +18,7 @@ hookrelay/
 │   ├── ROADMAP.md               ← 12-day delivery plan with acceptance criteria
 │   ├── impl-quirks.md           ← cross-impl Docker env / field-name differences
 │   ├── adr/                     ← architecture decision records (multi-tenant, gRPC)
-│   ├── demo/                    ← smoke demo script, cast, contract test transcript
-│   └── research/exports-archive.md ← structured archive of the four source sessions
+│   └── demo/                    ← smoke demo script, cast, contract test transcript
 ├── rust/              ← implementation 1 (separate git repo, reference)
 ├── go/                ← implementation 2 (separate git repo, flagship)
 ├── python/            ← implementation 3 (separate git repo)
@@ -26,20 +27,13 @@ hookrelay/
 └── php/               ← implementation 6 (separate git repo; parallel bench workspace)
 ```
 
-**Leseguide / Reading guide**
-
-| Rolle / Role | Empfehlung / Recommended reading |
-|---|---|
-| HR / Recruiter | Implementierungstabelle unten, CI-Badges, Demo-GIF |
-| Team-/Techlead | [`docs/COMPARISON.md`](docs/COMPARISON.md), CI-Workflows in den Repos, Contract-Test-Transcript |
-| Tech Lead / Architect | [`docs/impl-quirks.md`](docs/impl-quirks.md), ADRs ([multi-tenant](docs/adr/0001-multi-tenant.md), [gRPC](docs/adr/0002-grpc-streaming.md)), Rust `src/security.rs`, Go `domain.go` |
-| Director / Manager | [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/COMPARISON.md`](docs/COMPARISON.md) §Theoretischer Vergleich |
-
 ---
 
 ## Deutsch
 
 ### Idee
+Dieses Projekt untersucht, wie dieselbe produktionsreife Aufgabe in sechs Sprachen gelöst wird — und was sich dabei wirklich unterscheidet.
+
 Webhook-Empfänger fallen aus, antworten mit 500 oder sind langsam — und naive Fire-and-forget-Zustellung verliert Ereignisse still. hookrelay nimmt ein Ereignis einmal entgegen und liefert es dann mit Retries und exponentiellem Backoff an registrierte Endpunkte; was trotzdem scheitert, landet in einer Dead-Letter-Queue (DLQ), aus der ein Betreiber die Zustellung wiederholen kann. Bestehende Lösungen sind solide, aber deutlich größer (Multi-Tenancy, SDKs, Extra-Infrastruktur).
 
 ### Ziele und Alternativen
@@ -59,6 +53,8 @@ Eine gewichtete Bewertung nach den Projektzielen (Deployment-Einfachheit 20 %, K
 ## English
 
 ### Idea
+This project examines how the same production-grade task is solved in six languages — and what actually differs.
+
 Webhook receivers fail — they go down, return 500, or are slow — and naive fire-and-forget delivery loses events silently. hookrelay accepts an event once, then delivers it to registered endpoints with retries and exponential backoff; whatever still fails lands in a dead-letter queue (DLQ) from where an operator can replay it. Existing solutions are solid but huge (much larger platforms, multi-tenancy, SDKs, extra infra).
 
 ### Goals and analogs
