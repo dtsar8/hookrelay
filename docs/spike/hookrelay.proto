@@ -1,0 +1,178 @@
+syntax = "proto3";
+
+package hookrelay.v1;
+
+option go_package = "github.com/dtsar8/hookrelay-go/gen/hookrelay/v1";
+option java_package = "io.hookrelay.v1";
+
+// HookRelayService mirrors the REST contract as gRPC + one server-streaming RPC.
+// The streaming RPC (WatchDelivery) replaces GET /events/:id/attempts SSE.
+service HookRelayService {
+  // Register a webhook endpoint (URL + secret).
+  rpc RegisterEndpoint(RegisterEndpointRequest) returns (EndpointResponse);
+
+  // List or get endpoints.
+  rpc GetEndpoint(GetEndpointRequest) returns (EndpointResponse);
+  rpc ListEndpoints(ListEndpointsRequest) returns (ListEndpointsResponse);
+
+  // Deactivate an endpoint.
+  rpc DeleteEndpoint(DeleteEndpointRequest) returns (DeleteEndpointResponse);
+
+  // Accept an event and fan it out to matching endpoints.
+  rpc SendEvent(SendEventRequest) returns (SendEventResponse);
+
+  // Get a single event with its current deliveries.
+  rpc GetEvent(GetEventRequest) returns (EventResponse);
+
+  // Stream delivery status updates for one event (replaces SSE).
+  // Server streams DeliveryEvent messages until all deliveries are terminal,
+  // then sends a final DeliveryDone message and closes the stream.
+  rpc WatchDelivery(WatchDeliveryRequest) returns (stream DeliveryStreamMessage);
+
+  // Dead-letter queue.
+  rpc ListDLQ(ListDLQRequest) returns (ListDLQResponse);
+  rpc ReplayDLQ(ReplayDLQRequest) returns (ReplayDLQResponse);
+  rpc PurgeDLQ(PurgeDLQRequest) returns (PurgeDLQResponse);
+
+  // Health and metrics (kept as HTTP in practice, included for completeness).
+  rpc Health(HealthRequest) returns (HealthResponse);
+}
+
+// ---------------------------------------------------------------------------
+// Endpoints
+// ---------------------------------------------------------------------------
+
+message RegisterEndpointRequest {
+  string url            = 1;
+  string secret         = 2; // optional; generated if empty
+  repeated string event_types = 3; // empty = all types
+  int32 rate_limit_per_min = 4; // 0 = unlimited
+}
+
+message GetEndpointRequest   { string id = 1; }
+message ListEndpointsRequest { int32 limit = 1; string cursor = 2; }
+message DeleteEndpointRequest { string id = 1; }
+
+message EndpointResponse {
+  string id         = 1;
+  string url        = 2;
+  string secret     = 3; // only populated on RegisterEndpoint; empty on reads
+  bool   active     = 4;
+  repeated string event_types = 5;
+  int32 rate_limit_per_min = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+message ListEndpointsResponse {
+  repeated EndpointResponse endpoints = 1;
+  string next_cursor = 2;
+}
+
+message DeleteEndpointResponse { bool ok = 1; }
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+message SendEventRequest {
+  string type            = 1;
+  bytes  payload         = 2; // raw JSON bytes
+  string idempotency_key = 3; // optional; dedup key
+  repeated string endpoint_ids = 4; // empty = fan-out to all active
+}
+
+message SendEventResponse {
+  string id              = 1;
+  string type            = 2;
+  string idempotency_key = 3;
+  bool   deduplicated    = 4;
+  repeated DeliverySummary deliveries = 5;
+}
+
+message GetEventRequest { string id = 1; }
+
+message EventResponse {
+  string id              = 1;
+  string type            = 2;
+  bytes  payload         = 3;
+  string idempotency_key = 4;
+  string created_at      = 5;
+  repeated DeliverySummary deliveries = 6;
+}
+
+message DeliverySummary {
+  string delivery_id  = 1;
+  string endpoint_id  = 2;
+  string status       = 3; // pending|in_flight|delivered|failed|retry_scheduled|dlq
+  int32  attempt_count = 4;
+}
+
+// ---------------------------------------------------------------------------
+// Delivery streaming (replaces SSE GET /events/:id/attempts)
+// ---------------------------------------------------------------------------
+
+message WatchDeliveryRequest { string event_id = 1; }
+
+// Discriminated union: server sends either an AttemptEvent or the final DoneEvent.
+message DeliveryStreamMessage {
+  oneof body {
+    AttemptEvent attempt = 1;
+    DoneEvent    done    = 2;
+  }
+}
+
+message AttemptEvent {
+  string attempt_id    = 1;
+  string delivery_id   = 2;
+  string endpoint_id   = 3;
+  string status        = 4;
+  int32  attempt_number = 5;
+  int32  response_code = 6;
+  int64  latency_ms    = 7;
+  string error         = 8;
+  string created_at    = 9;
+}
+
+message DoneEvent {
+  repeated DeliverySummary deliveries = 1;
+}
+
+// ---------------------------------------------------------------------------
+// DLQ
+// ---------------------------------------------------------------------------
+
+message ListDLQRequest {
+  bool include_replayed = 1;
+  int32 limit = 2;
+  string cursor = 3;
+}
+
+message DLQEntry {
+  string id          = 1;
+  string event_id    = 2;
+  string endpoint_id = 3;
+  bytes  payload     = 4;
+  string reason      = 5;
+  int32  attempt_count = 6;
+  bool   replayed    = 7;
+  string created_at  = 8;
+}
+
+message ListDLQResponse {
+  repeated DLQEntry entries = 1;
+  string next_cursor = 2;
+}
+
+message ReplayDLQRequest { string id = 1; }
+message ReplayDLQResponse { string delivery_id = 1; }
+
+message PurgeDLQRequest { string id = 1; }
+message PurgeDLQResponse { bool ok = 1; }
+
+// ---------------------------------------------------------------------------
+// Health
+// ---------------------------------------------------------------------------
+
+message HealthRequest {}
+message HealthResponse { bool ok = 1; string service = 2; string time = 3; }
