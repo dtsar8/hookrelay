@@ -1,38 +1,38 @@
-# Выбор имени проекта: критерии исследования
+# Project name selection: evaluation criteria
 
-Рабочее название из исходного ТЗ — `rusthook`. Как только проект стал
-многозычным (Rust, Go, Python, Node.js), имя папки перестало быть честным.
-Ниже — короткий консилиум из трёх ролей и принятое решение.
+The working name from the original spec was `rusthook`. Once the project became
+multi-language (Rust, Go, Python, Node.js), that folder name was no longer accurate.
+Below: a short panel of three roles and the final decision.
 
-## Критерии ролей
+## Role criteria
 
-| Роль | Критерии |
+| Role | Criteria |
 |---|---|
-| Презентация | Произносимость и запоминаемость (английский), уместность в CV/портфолио, отсутствие грубых коллизий с крупными брендами, «продающий» смысл без крика |
-| Техника | Одно слово, lowercase, без дефисов и аббревиатур; имя папки = имя репозитория = имя бинаря; языковая нейтральность; короткое в терминале и в путях CI |
-| Продукт и риски | Товарные риски имени: занятость handle/домена, товарный знак, цена ошибки (поэтому коллизии нужно проверять перед публикацией) |
-| Управление | Понятная структура монорепозитория папок (`<project>/<lang>`), предсказуемые имена артефактов, новичок за 10 секунд понимает, что это |
+| Presentation | Pronounceable and memorable (English), appropriate for a CV/portfolio, no obvious collisions with major brands, descriptive meaning without being loud |
+| Engineering | One word, lowercase, no hyphens or abbreviations; folder name = repository name = binary name; language-neutral; short in the terminal and in CI paths |
+| Product & risks | Trademark risks: handle/domain availability, trademark search, cost of a naming mistake (collisions must be checked before public announcement) |
+| Management | Clear monorepo folder structure (`<project>/<lang>`), predictable artifact names, a newcomer understands the layout in 10 seconds |
 
-## Кандидаты
+## Candidates
 
-| Имя | Презентация | Техника | Управление |
+| Name | Presentation | Engineering | Management |
 |---|---|---|---|
-| **hookrelay** | + две понятные части (hook + relay), легко произнести и продиктовать | + одно слово, бинарь/пакет/репозиторий совпадают, нейтрально к языку | + структура `hookrelay/{rust,go,python,node}` читается однозначно |
-| webhookforge | + «кузница» звучит ремесленно | − длиннее; forge-семантика про сборку, а не доставку | ± ок, но длиннее в путях |
-| hookline | + каламбур (tagline) | − «горячая линия», ложные ассоциации в поиске | − новичку неясно, что это доставка |
-| posthook | ± просто | − высокий риск коллизий (PostHog/Postmark-семейство) | ± |
-| relayhook | ± описательно | − обратный порядок слов звучит непривычно | ± |
-| hooksmith | + ремесленный характер | − «smith» про ковку/кузнеца, не про ретрансляцию | ± |
+| **hookrelay** | + two clear parts (hook + relay), easy to say and spell out | + one word, binary/package/repo all match, language-neutral | + `hookrelay/{rust,go,python,node}` reads unambiguously |
+| webhookforge | + "forge" sounds craftsman-like | − longer; forge-semantics is about building, not delivery | ± ok, but longer in paths |
+| hookline | + wordplay (tagline) | − "hotline" connotation, misleading in search | − newcomer doesn't see "delivery" in the name |
+| posthook | ± simple | − high collision risk (PostHog/Postmark family) | ± |
+| relayhook | ± descriptive | − reversed word order sounds awkward | ± |
+| hooksmith | + craftsman character | − "smith" implies forging, not relaying | ± |
 
-## Голоса по критериям
+## Panel votes
 
-- **Презентация:** hookrelay произносится после одного чтения и объясняет продукт за секунды: ретранслятор вебхуков.
-- **Техника:** одно слово, lowercase, одинаково для папки, бинаря и пакета; языконезависимо. `rusthook` остаётся только как имя крейта внутри `rust/` — исторически.
-- **Управление:** структура `hookrelay/{rust,go,python,node,java,php}` не требует объяснений при онбординге: папка = язык, внутри каждого — свой git-репозиторий со своей SDLC-историей.
-- **Продукт и риски:** коллизии имени проверяются перед публичным анонсом; при занятости handle добавляется суффикс `-service`, структура папок не меняется.
+- **Presentation:** hookrelay is pronounceable on first read and explains the product in seconds: a webhook relay.
+- **Engineering:** one word, lowercase, identical for folder, binary and package; language-independent. `rusthook` is kept only as the crate name inside `rust/` — for historical reasons.
+- **Management:** `hookrelay/{rust,go,python,node,java,php}` needs no explanation at onboarding: folder = language, each contains its own git repository with its own SDLC history.
+- **Product & risks:** name collisions are verified before public announcement; if the handle is taken, a `-service` suffix is added, folder structure unchanged.
 
-## Решение
+## Decision
 
-**Проект: `hookrelay`** (папка `hookrelay/`, внутри — `rust/`, `go/`, `python/`, `node/`, `java/`, `php/`).
+**Project: `hookrelay`** (folder `hookrelay/`, contents: `rust/`, `go/`, `python/`, `node/`, `java/`, `php/`).
 
-Оговорка: проверка товарных знаков не проводилась; перед публичным анонсом стоит проверить поиск по `hookrelay` на GitHub и при необходимости добавить суффикс (`hookrelay-service`).
+Note: trademark search was not performed; a search for `hookrelay` on GitHub and npm is recommended before any public announcement, and a suffix (`hookrelay-service`) added if needed.

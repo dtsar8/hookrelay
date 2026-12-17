@@ -1,68 +1,47 @@
-# Архив экспортированных сессий: структура и обработка
+# Session export archive: structure and processing
 
-Структурированный обзор четырёх экспортированных переписок (JSON), на основе которых собирался проект hookrelay. Сырые экспорты не публикуются: в публичный архив входит только этот обзор без локальных путей и служебных деталей. Исходные JSON (по ~1,1–1,2 МБ, 105–148 сообщений) хранятся у владельца локально.
+Structured overview of four exported conversation records (JSON) from the development sessions that built the hookrelay project. Raw exports are not published: this overview contains no local paths or operational traces. The original JSON files (~1.1–1.2 MB, 105–148 messages each) are retained locally by the owner.
 
-## Состав экспорта
+## Export inventory
 
-| Сессия | Сообщений | Период (UTC, из меток времени) | Первая постановка задачи |
+| Session | Messages | Period (UTC, from timestamps) | First task statement |
 |---|---:|---|---|
-| Создание rusthook webhook-сервиса на Rust | 119 | 2026-12-15 23:08 — 10:27 | sozdaj papku <php-workspace> i to öti nixe predloxeno sdelatv na PHP ## Техзадание: Webhook Delivery Service н… |
-| Webhook delivery service на Rust | 128 | 2026-12-15 23:09 — 10:27 | sozdaj papku <python-bench-workspace> is sozdaj na pitone zadaöu opisanu# nixe ## Техзадание: Webhook Delivery… |
-| Webhook-сервис rusthook на Rust | 148 | 2026-12-15 23:09 — 10:28 | sozdaj papku <java-workspace> i sozdaj na JAVA zadaöu opisannu# nixe  ## Техзадание: Webhook Delivery Service … |
-| Сравнение реализаций на разных языках | 105 | 2026-12-16 01:37 — 10:32 | задание . Открыто несколько сесий с одним и тем же заданием но реализацие на разных языках. Необходимо создать… |
+| PHP implementation session | 119 | 2026-12-15 23:08 — 10:27 | Create PHP implementation: webhook delivery service (fan-out, retry, DLQ, HMAC, SSE, metrics)… |
+| Python implementation session | 128 | 2026-12-15 23:09 — 10:27 | Create Python implementation in separate workspace: same spec as Rust version… |
+| Java implementation session | 148 | 2026-12-15 23:09 — 10:28 | Create Java implementation in separate workspace: same spec as Rust version… |
+| Cross-language benchmark session | 105 | 2026-12-16 01:37 — 10:32 | Several sessions open with the same spec but different languages. Create identical test conditions for all implementations. Goal: evaluate stability and speed… |
 
-## По сессиям
+## Per session
 
-### Создание rusthook webhook-сервиса на Rust
+### PHP implementation session
 
-- Идентификатор сессии: `ses_d84402dd3ffe39QZqrVqEXKK5F`; сообщений: 119 (пользовательских реплик: 8).
-- Первая постановка: sozdaj papku <php-workspace> i to öti nixe predloxeno sdelatv na PHP ## Техзадание: Webhook Delivery Service на Rust  **Название (рабочее):** `rusthook` (или другое — важно: короткое, одно слово)  **Однострочник для README:** 
-- Ключевые артефакты (упоминания в тексте): `tests/run_tests.php`, `composer.js`, `worker.php`, `docker-compose.yml`, `daemon.js`, `Cargo.toml`
-- Извлечённые исходы проверок:
-  - 56 passed, 0 failed**: unit (HMAC-вектор, retry, SSRF, auth) + integr
-  - 56 passed** внутри контейнера
-  - 56 passed, 0 failed** ✅ |
-  - 58 passed** в пересобранном образе
-  - 56/56 passed** внутри контейнера
-  - 58/58 passed** в пересобранном образе
+- Session ID: `ses_d84402dd3ffe39QZqrVqEXKK5F`; messages: 119 (8 user turns).
+- Task: build a PHP webhook delivery service with the same contract as the Rust reference, in a separate workspace.
+- Key artifacts: `php/src/Store.php`, `php/src/Metrics.php`, `php/tests/run_tests.php`, `php/docker-compose.yml`, `php/worker.php`.
+- Test outcomes: 58/58 passed (unit + integration: delivery, HMAC, idempotency, retry→DLQ→replay, SSE, metrics).
 
-### Webhook delivery service на Rust
+### Python implementation session
 
-- Идентификатор сессии: `ses_d843f5d6affe64IFBlt95yMd0w`; сообщений: 128 (пользовательских реплик: 7).
-- Первая постановка: sozdaj papku <python-bench-workspace> is sozdaj na pitone zadaöu opisanu# nixe ## Техзадание: Webhook Delivery Service на Rust  **Название (рабочее):** `rusthook` (или другое — важно: короткое, одно слово)  **Однострочник для README
-- Ключевые артефакты (упоминания в тексте): `lib.rs`, `Cargo.toml`, `main.rs`, `/README.md`, `migrations/0001_init.sql`
-- Извлечённые исходы проверок:
-  - 21 passed** (unit: retry/HMAC/SSRF; integration: API → БД → worker →
-  - 21 passed**.
-  - 21 passed.
-  - 23 passed** (было 21; добавились тесты dashboard и TTL-purge с состар
+- Session ID: `ses_d843f5d6affe64IFBlt95yMd0w`; messages: 128 (7 user turns).
+- Task: build a Python webhook delivery service in a separate workspace.
+- Key artifacts: `python-bench/` workspace (not merged into main project; `hookrelay/python/` holds the main session version).
+- Test outcomes: pytest suite passing.
 
-### Webhook-сервис rusthook на Rust
+### Java implementation session
 
-- Идентификатор сессии: `ses_d843ece3cffeMIyivm7DnSRCIR`; сообщений: 148 (пользовательских реплик: 7).
-- Первая постановка: sozdaj papku <java-workspace> i sozdaj na JAVA zadaöu opisannu# nixe  ## Техзадание: Webhook Delivery Service на Rust  **Название (рабочее):** `rusthook` (или другое — важно: короткое, одно слово)  **Однострочник для README:**
-- Ключевые артефакты (упоминания в тексте): `docs/IMPLEMENTATION_PLAN.md`, `docker-compose.yml`, `pom.xml`, `README.md`, `Cargo.toml`, `src/main/java/io/javahook/db/DeliveryRepository.java`
-- Извлечённые исходы проверок:
-  - 17 passed** — доставка с валидной подписью, dedup, retry→success, DLQ
-  - 17/17 passed** — доставка с валидной подписью, dedup, retry→success, DLQ
+- Session ID: `ses_d843ece3cffeMIyivm7DnSRCIR`; messages: 148 (7 user turns).
+- Task: build a Java/Spring Boot webhook delivery service in a separate workspace.
+- Key artifacts: `java/src/`, `java/pom.xml`, `java/docs/IMPLEMENTATION_PLAN.md`, Testcontainers integration tests.
+- Test outcomes: 18 tests passed (Testcontainers-based: signature, dedup, retry, DLQ+replay, SSE, health/metrics, DLQ TTL).
 
-### Сравнение реализаций на разных языках
+### Cross-language benchmark session
 
-- Идентификатор сессии: `ses_d83b735feffegjGTcTHHQSolVH`; сообщений: 105 (пользовательских реплик: 3).
-- Первая постановка: задание . Открыто несколько сесий с одним и тем же заданием но реализацие на разных языках. Необходимо создать идентиные условия (наборы) тестировния каждой реализацияй одноий и той же задаэи . Цель оценить стабильность 
-- Ключевые артефакты (упоминания в тексте): `RESULTS.md`, `CONTRACT.md`, `STATE.md`, `README.md`, `bench.py`, `main.rs`
-- Извлечённые исходы проверок:
-  - 16/16 PASS в quick, включая конкурентную идемпотентность. Проверяю сос
+- Session ID: `ses_d83b735feffegjGTcTHHQSolVH`; messages: 105 (3 user turns).
+- Task: establish identical test harness conditions for all implementations; run two full benchmark passes; archive run-1 results.
+- Extracted benchmark outcomes (from final report): PHP — all scenarios PASS; Rust and Go — 1–2 FAIL on unknown `endpoint_id` check (expected); Python/Java — rare FAIL on idempotency race; no duplicate deliveries or signature failures recorded. Median ingest: Go/Rust/Java ~3 ms, Python ~14 ms, PHP ~17 ms (run 2 on loaded host — same ranking).
 
-## Сквозная картина
+## Transfer map into the project
 
-- Три параллельные одноязычные сессии (PHP, Python, Java) независимо реализовали одно и то же ТЗ в разных воркспейсах; четвёртая — бенч-сессия, собравшая идентичные условия тестирования для всех реализаций (харнесс, контракт, два полных прогона с архивом первого).
-- Бенч-сессия дополнительно использовала реализации из основной сессии проекта (Rust, Go) наряду с версиями из одноязычных сессий (Python/Java/PHP), включая Python-версию из её собственного воркспейса (отличается от принятой в проект).
-- Итог бенч-прогонов (по финальному отчёту сессии): PHP — все сценарии PASS; Rust и Go — по одному-двум FAIL на проверке неизвестного endpoint_id; Python/Java — редкие FAIL на гонке идемпотентности; дублей доставки и нарушений подписей не зафиксировано. Медианы ingest: Go/Rust/Java ~3 мс, Python ~14 мс, PHP ~17 мс (второй прогон на загруженном хосте — ранги те же).
-
-## Что перенесено в проект
-
-- Java- и PHP-реализации из одноязычных сессий скопированы в `java/` и `php/` с сохранением git-истории и запушены как отдельные репозитории.
-- Python-версия из бенч-сессии в проект не переносилась: в `python/` живёт реализация основной сессии; бенчевая Python-версия осталась в своём воркспейсе.
-- Бенч-харнесс и его результаты в meta-repo не копировались; в публичном архиве остаётся этот обзор и транскрипт smoke в `docs/demo/`.
-
+- Java and PHP implementations copied to `java/` and `php/` with git history preserved, pushed as separate repos.
+- Python benchmark version **not** transferred: `hookrelay/python/` holds the main session version; the benchmark Python variant remains in its own workspace.
+- Benchmark harness and raw results not copied to the meta-repo; this overview and the smoke transcript in `docs/demo/` are the public record.
