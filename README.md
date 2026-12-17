@@ -76,7 +76,14 @@ Weighted scoring against the project goals (deploy simplicity 20%, correctness 2
 
 ## Demo
 
-Docker smoke transcript (all four implementations built as images; event delivered and HMAC verified by the receiver): [`docs/demo/smoke-transcript.txt`](docs/demo/smoke-transcript.txt)
+![smoke demo — PHP · Python · Node.js · Go, all delivered ✓](docs/demo/img/smoke-demo.svg)
+
+Live terminal session against four running implementations (PHP · Python · Node.js · Go):
+register endpoint → send event → worker delivers → HMAC verified at mock receiver.
+
+Full cast: [`docs/demo/img/smoke-demo.cast`](docs/demo/img/smoke-demo.cast) (asciinema v2)  
+Script: [`docs/demo/smoke_demo.sh`](docs/demo/smoke_demo.sh)  
+Contract test transcript (66/66 PASS, all 6 impls): [`docs/demo/contract-transcript.md`](docs/demo/contract-transcript.md)
 
 ## Implementations
 
