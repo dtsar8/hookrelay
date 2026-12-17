@@ -97,12 +97,12 @@ def _get_delivery_statuses(base, ev_id):
         return []
 
 def _is_idempotent(first_ev_id, body2, status2):
-    """Idempotency: PHP gives 200+duplicate=true, Python/Node give 200+same event id."""
-    dup = body2.get("duplicate")
-    if dup is True:
+    """Idempotency: PHP→duplicate=true; Java→deduplicated=true; Python/Node/Go→same event id."""
+    if body2.get("duplicate") is True:
         return True  # PHP style
-    # Python/Node style: same event id returned
-    return _event_id(body2) == first_ev_id
+    if body2.get("deduplicated") is True:
+        return True  # Java style
+    return _event_id(body2) == first_ev_id  # Python/Node/Go style
 
 # ── wait helpers ───────────────────────────────────────────────────────────────
 def _wait(fn, timeout=15, interval=0.5):
@@ -159,10 +159,11 @@ def run_impl(name: str, base: str, receiver_port: int, receiver_secret: str, rec
            f"HTTP {st} id={ep_id[:8] if ep_id else '?'}")
 
     # T2 send event — unique key per run so it's always a fresh event
+    # Key sent both as header (PHP/Python/Node/Go) and body field (Java)
     run_ts = int(time.time())
     idem_key = f"contract-{name.lower().replace('.','')}-{run_ts}"
     st, body = _post(f"{base}/events",
-        {"type": "order.created", "payload": {"item": 1}},
+        {"type": "order.created", "payload": {"item": 1}, "idempotency_key": idem_key},
         {"Idempotency-Key": idem_key},
     )
     ev_id = _event_id(body)
@@ -198,9 +199,9 @@ def run_impl(name: str, base: str, receiver_port: int, receiver_secret: str, rec
     ok4 = _wait(_check_delivered, timeout=15) if ev_id else False
     _check(name, "T4 delivery status=delivered", ok4, "")
 
-    # T5 idempotency
+    # T5 idempotency — same key in both header and body for cross-impl compat
     st2, body2 = _post(f"{base}/events",
-        {"type": "order.created", "payload": {"item": 1}},
+        {"type": "order.created", "payload": {"item": 1}, "idempotency_key": idem_key},
         {"Idempotency-Key": idem_key},
     )
     idem_ok = _is_idempotent(ev_id, body2, st2)
