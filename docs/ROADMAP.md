@@ -34,5 +34,5 @@ materials, and only at the end — project decisions for v2 (spikes, no producti
 ## Explicitly out of scope
 
 - No rewriting of commit history again.
-- No new implementations (Java/PHP already accepted as-is with their own history).
+- No new implementations (Java/PHP already accepted as-is with their own history; the C++ implementation is a scoped exception under ADR 0003 — bench/edge role only, Go remains the flagship).
 - No multi-tenancy/gRPC promises with deadlines before the spikes (days 9–10) are done.

@@ -24,7 +24,8 @@ hookrelay/
 ├── python/            ← implementation 3 (separate git repo)
 ├── node/              ← implementation 4 (separate git repo)
 ├── java/              ← implementation 5 (separate git repo; parallel bench workspace)
-└── php/               ← implementation 6 (separate git repo; parallel bench workspace)
+├── php/               ← implementation 6 (separate git repo; parallel bench workspace)
+└── cpp/               ← implementation 7 (separate git repo; bench/edge scope, ADR 0003)
 ```
 
 ---
@@ -96,6 +97,7 @@ Java and PHP implementations were created in a parallel benchmarking workspace a
 | Node.js | [![CI](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml) | [`node/`](https://github.com/dtsar8/hookrelay-node) | 8083 | 5 + 1 |
 | Java | [![CI](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml) | [`java/`](https://github.com/dtsar8/hookrelay-java) | 8080 | 5 test files |
 | PHP | [![CI](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml) | [`php/`](https://github.com/dtsar8/hookrelay-php) | 18080 | 58 checks |
+| C++ | local only | `cpp/` | 8084 | unit+contract 11/11 |
 
 Go is the maintained flagship (single binary, shortest time-to-green CI); the other five stay as reference/comparison implementations with the same test and Docker-smoke guarantees.
 
