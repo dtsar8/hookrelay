@@ -1,11 +1,11 @@
 # hookrelay
 
-**Implementations:** [Rust](https://github.com/dtsar8/hookrelay-rust) · [Go](https://github.com/dtsar8/hookrelay-go) · [Python](https://github.com/dtsar8/hookrelay-python) · [Node.js](https://github.com/dtsar8/hookrelay-node) · [Java](https://github.com/dtsar8/hookrelay-java) · [PHP](https://github.com/dtsar8/hookrelay-php)  
+**Implementations:** [Rust](https://github.com/dtsar8/hookrelay-rust) · [Go](https://github.com/dtsar8/hookrelay-go) · [Python](https://github.com/dtsar8/hookrelay-python) · [Node.js](https://github.com/dtsar8/hookrelay-node) · [Java](https://github.com/dtsar8/hookrelay-java) · [PHP](https://github.com/dtsar8/hookrelay-php) · [C++](https://github.com/dtsar8/hookrelay-cpp)
 **This README in:** [Deutsch](#deutsch) · [English](#english)
 
-hookrelay is a cross-language study of a webhook delivery service — the same production-grade system built six times, in Rust, Go, Python, Node.js, Java, and PHP. Each implementation is fully operational: `docker compose up`, green CI, integration tests, contract tests verified against a live receiver (66/66 passed). The project answers a practical question: given identical requirements, how do six languages compare in code size, correctness, deployability, and developer experience?
+hookrelay is a cross-language study of a webhook delivery service — the same production-grade system built seven times, in Rust, Go, Python, Node.js, Java, PHP, and C++ (bench/edge scope, ADR 0003). Each implementation is fully operational: `docker compose up`, green CI, integration tests, contract tests verified against a live receiver (66/66 passed). The project answers a practical question: given identical requirements, how do six languages compare in code size, correctness, deployability, and developer experience?
 
-The Go implementation emerged as the maintained flagship (single binary, highest weighted score 4.30); Rust is the reference. All six share the same delivery contract: retries with exponential backoff, dead-letter queue with replay, HMAC-SHA256 signatures, SSE status stream, Prometheus metrics.
+The Go implementation emerged as the maintained flagship (single binary, highest weighted score 4.30); Rust is the reference. The six core implementations share the same delivery contract; the C++ implementation follows the same contract (ADR 0003): retries with exponential backoff, dead-letter queue with replay, HMAC-SHA256 signatures, SSE status stream, Prometheus metrics.
 
 The name **hookrelay** was chosen by explicit criteria — see [`docs/NAMING.md`](docs/NAMING.md). The full weighted comparison is in [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
@@ -85,7 +85,7 @@ Contract test transcript (66/66 PASS, all 6 impls): [`docs/demo/contract-transcr
 
 ## Implementations
 
-> Docker images built and smoke-tested for all six implementations (endpoint + event delivery verified in compose).
+> Docker images built for all seven implementations; endpoint + event delivery verified in compose for the six core implementations, C++ measured on the shared bench harness (see [`docs/BENCHMARK.md`](docs/BENCHMARK.md)).
 
 Java and PHP implementations were created in a parallel benchmarking workspace and added here as `java/` and `php/`; the theoretical scoring in [`docs/COMPARISON.md`](docs/COMPARISON.md) covers the original four (Rust/Go/Python/Node).
 
@@ -97,8 +97,8 @@ Java and PHP implementations were created in a parallel benchmarking workspace a
 | Node.js | [![CI](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-node/actions/workflows/ci.yml) | [`node/`](https://github.com/dtsar8/hookrelay-node) | 8083 | 5 + 1 |
 | Java | [![CI](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-java/actions/workflows/ci.yml) | [`java/`](https://github.com/dtsar8/hookrelay-java) | 8080 | 5 test files |
 | PHP | [![CI](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-php/actions/workflows/ci.yml) | [`php/`](https://github.com/dtsar8/hookrelay-php) | 18080 | 58 checks |
-| C++ | local only | `cpp/` | 8084 | unit+contract 11/11 |
+| C++ | [![CI](https://github.com/dtsar8/hookrelay-cpp/actions/workflows/ci.yml/badge.svg)](https://github.com/dtsar8/hookrelay-cpp/actions/workflows/ci.yml) | [`cpp/`](https://github.com/dtsar8/hookrelay-cpp) | 8084 | unit+contract 11/11 |
 
-Go is the maintained flagship (single binary, shortest time-to-green CI); the other five stay as reference/comparison implementations with the same test and Docker-smoke guarantees.
+Go is the maintained flagship (single binary, shortest time-to-green CI); the other six stay as reference/comparison implementations with the same test and Docker-smoke guarantees.
 
 Each implementation is its own git repository, grown stage by stage following the same SDLC (skeleton → domain → persistence/API → worker → tests/deploy). The original four (Rust/Go/Python/Node) share an identical database schema and HTTP contract; Java and PHP have related but distinct contracts (see their READMEs and [`docs/impl-quirks.md`](docs/impl-quirks.md)).
