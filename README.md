@@ -33,7 +33,7 @@ hookrelay/
 ## Deutsch
 
 ### Idee
-Dieses Projekt untersucht, wie dieselbe produktionsreife Aufgabe in sechs Sprachen gelöst wird — und was sich dabei wirklich unterscheidet.
+Dieses Projekt untersucht, wie dieselbe produktionsreife Aufgabe in sieben Sprachen gelöst wird — und was sich dabei wirklich unterscheidet.
 
 Webhook-Empfänger fallen aus, antworten mit 500 oder sind langsam — und naive Fire-and-forget-Zustellung verliert Ereignisse still. hookrelay nimmt ein Ereignis einmal entgegen und liefert es dann mit Retries und exponentiellem Backoff an registrierte Endpunkte; was trotzdem scheitert, landet in einer Dead-Letter-Queue (DLQ), aus der ein Betreiber die Zustellung wiederholen kann. Bestehende Lösungen sind solide, aber deutlich größer (Multi-Tenancy, SDKs, Extra-Infrastruktur).
 
@@ -54,7 +54,7 @@ Eine gewichtete Bewertung nach den Projektzielen (Deployment-Einfachheit 20 %, K
 ## English
 
 ### Idea
-This project examines how the same production-grade task is solved in six languages — and what actually differs.
+This project examines how the same production-grade task is solved in seven languages — and what actually differs.
 
 Webhook receivers fail — they go down, return 500, or are slow — and naive fire-and-forget delivery loses events silently. hookrelay accepts an event once, then delivers it to registered endpoints with retries and exponential backoff; whatever still fails lands in a dead-letter queue (DLQ) from where an operator can replay it. Existing solutions are solid but huge (much larger platforms, multi-tenancy, SDKs, extra infra).
 
